@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bosch Condens 2500 W — Kombi Kontrol Paneli</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=xQGznW6p8OLtJYoYu19GkJBJGgEhJyrHnC4YY1ERZNz8aX_tDuzAbrWxEqISKmLtFwLHRps2NKCE-Jf_h5x1RhiIW380IdL6oP-cl-dGw0N8e2wAS0wfmEZZFOYOmJyU9oo9Ji25HcDW-U5bbJV2ns2etjQL2Hl0Dx42sa6zjIX0KE6okBuwrQRTj5-_nTEfTrpRh12HhATs6DbQ-MRc2vDyC_UZuKoFCP90YbiXKW5S3BfKTSUbmjASluqz-X_HNLYB5KX553mmU68rGdEwTuauFhMm7IrMlUwjY_vpIvim52QJABqm9SM8yIpBZdSPp6NQpMVu6TYajtIGUNyNkw" charset="UTF-8"></script><style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: var(--ok); color: #86efac; }
+    .badge.warn { border-color: var(--warn); color: #fde68a; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-top: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      grid-column: span 12;
+    }
+    @media (min-width: 820px) {
+      .col-6 { grid-column: span 6; }
+    }
+    h2 { margin: 0 0 10px; font-size: 1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .thermo {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border-radius: 12px; padding: 14px;
+    }
+    .temp-val { font-size: 2.2rem; font-weight: 700; color: var(--accent); }
+    button, input, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 11px; font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0284c7; }
+    button.danger { background: #7f1d1d; border-color: #ef4444; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .block { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    .bars { display: grid; gap: 6px; margin-top: 10px; }
+    .bar-row { display: grid; grid-template-columns: 78px 1fr 64px; gap: 8px; align-items: center; font-size: 0.82rem; }
+    .bar-track { background: var(--card); height: 12px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); }
+    pre {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow: auto; font-size: 0.8rem; max-height: 280px;
+    }
+    .onay-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--card); border: 1px dashed var(--accent); display: none;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .top, .block { background: #fff; color: #000; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Bosch Condens 2500 W — Kombi Kontrol Paneli</h1>
+        <div class="sub" id="kuralOzeti">Aktif kural yükleniyor...</div>
+      </div>
+      <div class="badges">
+        <span class="badge" id="roleBadge">Röle: BEKLEMEDE</span>
+        <span class="badge" id="cloudBadge">Mod: Yerel (localStorage)</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card col-6">
+        <h2>Termostat, Mod ve Histerezis</h2>
+        <div class="thermo">
+          <div>
+            <div class="sub">Hedef Sıcaklık</div>
+            <div class="temp-val" id="hedefGoster">22.0°C</div>
+            <div class="sub" id="bantGoster">Aç: 21.5°C / Kapat: 22.5°C</div>
+          </div>
+          <div class="row">
+            <button onclick="hedefAdim(-0.5)">-0.5°C</button>
+            <button onclick="hedefAdim(0.5)">+0.5°C</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <label>Mod:
+            <select id="modeSelect" onchange="modDegistir(this.value)">
+              <option value="kis">Kış (Normal)</option>
+              <option value="yaz">Yaz (Isıtma Kilidi)</option>
+            </select>
+          </label>
+          <label class="row">
+            <input type="checkbox" id="yazDonmaChk" onchange="yazDonmaDegistir(this.checked)" />
+            Yaz Modunda Donma Koruma (Açık/Kapalı)
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <label>Histerezis (°C):
+            <input type="number" id="histInput" step="0.1" min="0.2" max="1.5" style="width:76px;" onchange="histDegistir(this.value)" />
+          </label>
+          <label>Donma Eşiği (°C):
+            <input type="number" id="donmaInput" step="0.5" min="3" max="10" style="width:76px;" onchange="donmaDegistir(this.value)" />
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <label>Simüle Oda Sıcaklığı:
+            <input type="range" id="odaRange" min="2" max="28" step="0.5" oninput="odaDegistir(this.value)" />
+            <span id="odaGoster">20.5°C</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card col-6">
+        <h2>Onaylı Sesli Komut (tr-TR) &amp; Firebase</h2>
+        <div class="row no-print">
+          <button class="primary" id="mikBtn" onclick="sesliDinle()">Mikrofon (Bas-Konuş)</button>
+          <input type="text" id="komutTestInput" placeholder="Örn: Kombiyi 21 buçuk derece yap" style="flex:1;min-width:190px;" />
+          <button onclick="komutAyristirVeOnayla(document.getElementById('komutTestInput').value)">Önizle</button>
+        </div>
+        <div class="onay-box" id="onayBox">
+          <div id="onayMetin"></div>
+          <div class="row" style="margin-top:8px;">
+            <button class="primary" id="onaylaBtn" onclick="onaylananKomutuUygula()">Onayla</button>
+            <button onclick="onayiIptalEt()">İptal</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <input type="url" id="fbUrlInput" placeholder="https://proje-default-rtdb.region.firebasedatabase.app" style="flex:1;min-width:220px;" />
+          <button onclick="firebaseKaydetVeEsitle()">Buluta Bağla / Eşitle</button>
+          <button onclick="firebaseKapat()">Yerel Mod</button>
+        </div>
+        <div class="sub" style="margin-top:6px;">Yollar: <code>/kombi/ayarlar</code>, <code>/kombi/durum</code>, <code>/kombi/rapor</code></div>
+      </section>
+
+      <section class="card">
+        <h2>4'lü Zaman Blokları (Hafta İçi / Hafta Sonu — Gece / Gündüz)</h2>
+        <div class="blocks" id="bloklarGrid"></div>
+      </section>
+
+      <section class="card">
+        <h2>Dışarıdan Komut — Manuel Saat Satırları</h2>
+        <div class="row no-print" style="margin-bottom:10px;">
+          <input type="time" id="mBas" value="14:30" />
+          <input type="time" id="mBit" value="16:00" />
+          <input type="number" id="mHedef" step="0.5" min="5" max="30" value="22.5" style="width:82px;" />
+          <input type="text" id="mNot" placeholder="Not (ör. Eve dönüş)" style="flex:1;min-width:140px;" />
+          <button class="primary" onclick="manuelSatirEkle()">Satır Ekle</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Aktif</th><th>Saat</th><th>Hedef</th><th>Not</th><th class="no-print">İşlem</th></tr>
+          </thead>
+          <tbody id="manuelTbody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2>Çalışma Raporu &amp; Yedekleme</h2>
+          <div class="row no-print">
+            <button onclick="raporPeriyot('haftalik')">Haftalık</button>
+            <button onclick="raporPeriyot('aylik')">Aylık</button>
+            <button onclick="ornekKayitEkle()">Test Kaydı +1.5sa</button>
+            <button onclick="csvIndir()">CSV İndir</button>
+            <button onclick="jsonIndir()">JSON Yedek</button>
+            <label style="cursor:pointer;">
+              <span class="badge">JSON Yükle</span>
+              <input type="file" accept="application/json" style="display:none;" onchange="jsonYukle(event)" />
+            </label>
+            <button onclick="window.print()">Yazdır</button>
+          </div>
+        </div>
+        <div class="sub" id="raporOzet" style="margin-top:6px;"></div>
+        <div class="bars" id="raporGrafik"></div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2>Şema, Seri + Bypass Bağlantı &amp; ESP32 Kodu</h2>
+          <div class="row no-print">
+            <button onclick="sekmeGoster('sema')">Seri + Bypass Şema</button>
+            <button onclick="sekmeGoster('esp')">ESP32 C++</button>
+            <button onclick="sekmeGoster('json')">JSON Şema</button>
+            <button onclick="testleriCalistir()">Test Paketi</button>
+          </div>
+        </div>
+        <pre id="teknikCikti"></pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bosch_kombi_state_v1";
+    const BLOK_ADLARI = {
+      haftaIciGunduz: "Hafta İçi Gündüz",
+      haftaIciGece: "Hafta İçi Gece",
+      haftaSonuGunduz: "Hafta Sonu Gündüz",
+      haftaSonuGece: "Hafta Sonu Gece"
+    };
+
+    const varsayilanDurum = () => ({
+      schemaVersion: 1,
+      updatedAt: new Date().toISOString(),
+      firebaseUrl: "",
+      cloudEnabled: false,
+      mode: "kis",
+      hedefSicaklik: 22.0,
+      histerezis: 0.5,
+      yazModuDonmaKoruma: false,
+      donmaKorumaEsigi: 6.0,
+      odaSicakligi: 20.5,
+      roleAktif: false,
+      zamanBloklari: {
+        haftaIciGunduz: { aktif: true, baslangic: "07:00", bitis: "18:00", hedef: 21.0 },
+        haftaIciGece:   { aktif: true, baslangic: "18:00", bitis: "23:30", hedef: 22.0 },
+        haftaSonuGunduz:{ aktif: true, baslangic: "09:00", bitis: "20:00", hedef: 22.0 },
+        haftaSonuGece:  { aktif: true, baslangic: "20:00", bitis: "23:45", hedef: 20.5 }
+      },
+      manuelKomutlar: [
+        { id: "cmd_1", aktif: true, baslangic: "14:30", bitis: "16:00", hedef: 22.5, not: "Öğleden sonra" }
+      ],
+      rapor: [
+        { gun: "Pzt", saat: 6.5, kaynak: "blok" },
+        { gun: "Sal", saat: 7.0, kaynak: "blok" },
+        { gun: "Çar", saat: 5.5, kaynak: "manuel" },
+        { gun: "Per", saat: 6.0, kaynak: "blok" },
+        { gun: "Cum", saat: 5.0, kaynak: "blok" },
+        { gun: "Cmt", saat: 8.0, kaynak: "blok" },
+        { gun: "Paz", saat: 7.5, kaynak: "donma" }
+      ]
+    });
+
+    let state = yukleState();
+    let raporModu = "haftalik";
+    let bekleyenOnay = null;
+
+    function yukleState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return varsayilanDurum();
+        return { ...varsayilanDurum(), ...JSON.parse(raw) };
+      } catch {
+        return varsayilanDurum();
+      }
+    }
+
+    function kaydetVeSenkronla() {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state.cloudEnabled && state.firebaseUrl) {
+        const base = state.firebaseUrl.replace(/\/+$/, "");
+        const ayarlarPayload = {
+          schemaVersion: state.schemaVersion,
+          updatedAt: state.updatedAt,
+          mode: state.mode,
+          hedefSicaklik: state.hedefSicaklik,
+          histerezis: state.histerezis,
+          yazModuDonmaKoruma: state.yazModuDonmaKoruma,
+          donmaKorumaEsigi: state.donmaKorumaEsigi,
+          zamanBloklari: state.zamanBloklari,
+          manuelKomutlar: state.manuelKomutlar
+        };
+        fetch(`${base}/kombi/ayarlar.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(ayarlarPayload)
+        }).catch(() => {});
+      }
+      render();
+    }
+
+    function dakikaKaydir(hhmm, deltaDk) {
+      const [h, m] = hhmm.split(":").map(Number);
+      let total = (h * 60 + m + deltaDk) % 1440;
+      if (total < 0) total += 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    }
+
+    function saatDakikaya(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function araliktaMi(simdiDk, bas, bit) {
+      const b = saatDakikaya(bas), e = saatDakikaya(bit);
+      return b <= e ? (simdiDk >= b && simdiDk <= e) : (simdiDk >= b || simdiDk <= e);
+    }
+
+    function aktifKuraliHesapla() {
+      const now = new Date();
+      const simdiDk = now.getHours() * 60 + now.getMinutes();
+      const haftaSonu = now.getDay() === 0 || now.getDay() === 6;
+      const gunduz = now.getHours() >= 7 && now.getHours() < 19;
+
+      if (state.mode === "yaz" && !state.yazModuDonmaKoruma) {
+        return { kaynak: "yaz_kilidi", hedef: null, aciklama: "Yaz Modu (Isıtma Kilidi Aktif, Donma Koruma Kapalı)" };
+      }
+      if (state.mode === "yaz" && state.yazModuDonmaKoruma) {
+        return { kaynak: "donma_koruma", hedef: state.donmaKorumaEsigi, aciklama: `Yaz Modu + Donma Koruma (${state.donmaKorumaEsigi}°C)` };
+      }
+      const aktifManuel = [...state.manuelKomutlar].reverse().find(k => k.aktif && araliktaMi(simdiDk, k.baslangic, k.bitis));
+      if (aktifManuel) {
+        return { kaynak: "manuel_komut", hedef: aktifManuel.hedef, aciklama: `Manuel Saat (${aktifManuel.baslangic}-${aktifManuel.bitis})` };
+      }
+      const blokKey = haftaSonu ? (gunduz ? "haftaSonuGunduz" : "haftaSonuGece") : (gunduz ? "haftaIciGunduz" : "haftaIciGece");
+      const blok = state.zamanBloklari[blokKey];
+      if (blok && blok.aktif && araliktaMi(simdiDk, blok.baslangic, blok.bitis)) {
+        return { kaynak: "zaman_blogu", hedef: blok.hedef, aciklama: `${BLOK_ADLARI[blokKey]} (${blok.baslangic}-${blok.bitis})` };
+      }
+      return { kaynak: "varsayilan", hedef: state.hedefSicaklik, aciklama: "Varsayılan Hedef Sıcaklık" };
+    }
+
+    function roleKarariniGuncelle(kural) {
+      if (kural.hedef === null) {
+        state.roleAktif = false;
+        return;
+      }
+      const alt = kural.hedef - state.histerezis;
+      const ust = kural.hedef + state.histerezis;
+      if (state.odaSicakligi <= alt) state.roleAktif = true;
+      else if (state.odaSicakligi >= ust) state.roleAktif = false;
+    }
+
+    function hedefAdim(d) {
+      state.hedefSicaklik = Math.min(30, Math.max(5, Number((state.hedefSicaklik + d).toFixed(1))));
+      kaydetVeSenkronla();
+    }
+    function modDegistir(v) { state.mode = v; kaydetVeSenkronla(); }
+    function yazDonmaDegistir(v) { state.yazModuDonmaKoruma = Boolean(v); kaydetVeSenkronla(); }
+    function histDegistir(v) { state.histerezis = Math.min(1.5, Math.max(0.2, Number(v) || 0.5)); kaydetVeSenkronla(); }
+    function donmaDegistir(v) { state.donmaKorumaEsigi = Math.min(10, Math.max(3, Number(v) || 6)); kaydetVeSenkronla(); }
+    function odaDegistir(v) { state.odaSicakligi = Number(v); kaydetVeSenkronla(); }
+
+    function blokKaydir(key, alan, deltaDk) {
+      state.zamanBloklari[key][alan] = dakikaKaydir(state.zamanBloklari[key][alan], deltaDk);
+      kaydetVeSenkronla();
+    }
+    function blokHedef(key, d) {
+      const b = state.zamanBloklari[key];
+      b.hedef = Math.min(30, Math.max(5, Number((b.hedef + d).toFixed(1))));
+      kaydetVeSenkronla();
+    }
+    function blokAktif(key, v) { state.zamanBloklari[key].aktif = Boolean(v); kaydetVeSenkronla(); }
+
+    function manuelSatirEkle() {
+      const bas = document.getElementById("mBas").value || "14:00";
+      const bit = document.getElementById("mBit").value || "15:00";
+      const hedef = Math.min(30, Math.max(5, Number(document.getElementById("mHedef").value) || 22));
+      const not = document.getElementById("mNot").value.trim() || "Manuel komut";
+      state.manuelKomutlar.push({ id: "cmd_" + Date.now(), aktif: true, baslangic: bas, bitis: bit, hedef, not });
+      document.getElementById("mNot").value = "";
+      kaydetVeSenkronla();
+    }
+    function manuelToggle(id) {
+      const item = state.manuelKomutlar.find(x => x.id === id);
+      if (item) item.aktif = !item.aktif;
+      kaydetVeSenkronla();
+    }
+    function manuelSil(id) {
+      state.manuelKomutlar = state.manuelKomutlar.filter(x => x.id !== id);
+      kaydetVeSenkronla();
+    }
+
+    function normalizeSaat(metin) {
+      const m = metin.match(/\b([01]?\d|2[0-3])[:.\s]?([0-5]\d)\b/);
+      return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
+    }
+
+    function parseSesliKomut(raw) {
+      const t = (raw || "").toLowerCase().trim();
+      const dm = t.match(/(\d{1,2})(?:\s*(?:buçuk|virgül\s*beş|nokta\s*beş)|[.,]5)?\s*derece/);
+      if (dm) {
+        let val = parseFloat(dm[1]);
+        if (/buçuk|virgül\s*beş|nokta\s*beş|[.,]5/.test(dm[0])) val += 0.5;
+        return { tip: "hedefSicaklik", deger: val, gecerli: val >= 5 && val <= 30, ozet: `Hedef sıcaklık → ${val.toFixed(1)}°C` };
+      }
+      if (/yaz\s*mod/.test(t)) return { tip: "mode", deger: "yaz", gecerli: true, ozet: "Mod → Yaz (Isıtma Kilidi)" };
+      if (/kış\s*mod/.test(t)) return { tip: "mode", deger: "kis", gecerli: true, ozet: "Mod → Kış" };
+      if (/donma\s*koruma.*aç/.test(t)) return { tip: "yazModuDonmaKoruma", deger: true, gecerli: true, ozet: "Yaz Modu Donma Koruma → AÇIK" };
+      if (/donma\s*koruma.*kapat/.test(t)) return { tip: "yazModuDonmaKoruma", deger: false, gecerli: true, ozet: "Yaz Modu Donma Koruma → KAPALI" };
+      return { tip: "bilinmeyen", deger: null, gecerli: false, ozet: "Komut tanınamadı veya sınır dışı." };
+    }
+
+    function komutAyristirVeOnayla(raw) {
+      bekleyenOnay = parseSesliKomut(raw);
+      const box = document.getElementById("onayBox");
+      box.style.display = "block";
+      document.getElementById("onayMetin").textContent = `Algılanan: "${raw}" → ${bekleyenOnay.ozet}`;
+      document.getElementById("onaylaBtn").disabled = !bekleyenOnay.gecerli;
+    }
+    function onaylananKomutuUygula() {
+      if (!bekleyenOnay || !bekleyenOnay.gecerli) return;
+      if (bekleyenOnay.tip === "hedefSicaklik") state.hedefSicaklik = bekleyenOnay.deger;
+      if (bekleyenOnay.tip === "mode") state.mode = bekleyenOnay.deger;
+      if (bekleyenOnay.tip === "yazModuDonmaKoruma") state.yazModuDonmaKoruma = bekleyenOnay.deger;
+      onayiIptalEt();
+      kaydetVeSenkronla();
+    }
+    function onayiIptalEt() {
+      bekleyenOnay = null;
+      document.getElementById("onayBox").style.display = "none";
+    }
+
+    function sesliDinle() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        komutAyristirVeOnayla(document.getElementById("komutTestInput").value || "Kombiyi 22 derece yap");
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "tr-TR";
+      rec.onresult = e => {
+        const metin = e.results[0][0].transcript;
+        document.getElementById("komutTestInput").value = metin;
+        komutAyristirVeOnayla(metin);
+      };
+      rec.start();
+    }
+
+    function firebaseKaydetVeEsitle() {
+      state.firebaseUrl = document.getElementById("fbUrlInput").value.trim();
+      state.cloudEnabled = Boolean(state.firebaseUrl);
+      kaydetVeSenkronla();
+    }
+    function firebaseKapat() {
+      state.cloudEnabled = false;
+      kaydetVeSenkronla();
+    }
+
+    function raporPeriyot(p) { raporModu = p; render(); }
+    function ornekKayitEkle() {
+      state.rapor.push({ gun: `K${state.rapor.length + 1}`, saat: 1.5, kaynak: "manuel" });
+      kaydetVeSenkronla();
+    }
+    function csvIndir() {
+      const rows = ["Gun,Saat,Kaynak", ...state.rapor.map(r => `${r.gun},${r.saat},${r.kaynak}`)];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "kombi_rapor.csv";
+      a.click();
+    }
+    function jsonIndir() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "kombi_yedek.json";
+      a.click();
+    }
+    function jsonYukle(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      file.text().then(txt => {
+        state = { ...varsayilanDurum(), ...JSON.parse(txt) };
+        kaydetVeSenkronla();
+      });
+    }
+
+    function sekmeGoster(ad) {
+      const pre = document.getElementById("teknikCikti");
+      if (ad === "sema") {
+        pre.textContent = [
+          "Bosch Condens 2500 W (Kuru Kontak 1-2)",
+          "  1 ──► Oda Termostatı COM",
+          "        NO ──┬──► ESP32 Röle COM ── NO ──► 2",
+          "             └──► Bypass Anahtarı (1P1T) ──► 2",
+          "ESP32: GPIO26=Röle IN, GPIO4=DHT22, 5V=VCC, GND=GND"
+        ].join("\n");
+      } else if (ad === "json") {
+        pre.textContent = JSON.stringify({
+          schemaVersion: state.schemaVersion,
+          mode: state.mode,
+          hedefSicaklik: state.hedefSicaklik,
+          histerezis: state.histerezis,
+          yazModuDonmaKoruma: state.yazModuDonmaKoruma,
+          donmaKorumaEsigi: state.donmaKorumaEsigi,
+          zamanBloklari: state.zamanBloklari,
+          manuelKomutlar: state.manuelKomutlar
+        }, null, 2);
+      } else {
+        pre.textContent = "// /kombi/ayarlar.json okuyup GPIO 26 kuru kontak röleyi sürer.\n// mode == 'yaz' && !yazModuDonmaKoruma -> role = false;";
+      }
+    }
+
+    function testleriCalistir() {
+      const tests = [
+        ["bucuk", parseSesliKomut("Kombiyi 21 buçuk derece yap").deger === 21.5],
+        ["sinir", parseSesliKomut("Kombiyi 45 derece yap").gecerli === false],
+        ["yaz", parseSesliKomut("Yaz moduna al").deger === "yaz"],
+        ["saat", normalizeSaat("14 30") === "14:30"]
+      ];
+      document.getElementById("teknikCikti").textContent = JSON.stringify(tests, null, 2);
+    }
+
+    function render() {
+      const kural = aktifKuraliHesapla();
+      roleKarariniGuncelle(kural);
+
+      document.getElementById("kuralOzeti").textContent = `Aktif kural: ${kural.aciklama}`;
+      const rb = document.getElementById("roleBadge");
+      rb.textContent = `Röle: ${state.roleAktif ? "ISITIYOR (ÇEKİLİ)" : "BEKLEMEDE"}`;
+      rb.className = `badge ${state.roleAktif ? "ok" : "warn"}`;
+
+      const cb = document.getElementById("cloudBadge");
+      cb.textContent = state.cloudEnabled ? "Mod: Firebase Bulut" : "Mod: Yerel (localStorage)";
+      cb.className = `badge ${state.cloudEnabled ? "ok" : ""}`;
+
+      document.getElementById("hedefGoster").textContent = `${state.hedefSicaklik.toFixed(1)}°C`;
+      const refTemp = kural.hedef ?? state.hedefSicaklik;
+      document.getElementById("bantGoster").textContent = `Aç: ${(refTemp - state.histerezis).toFixed(1)}°C / Kapat: ${(refTemp + state.histerezis).toFixed(1)}°C`;
+      document.getElementById("modeSelect").value = state.mode;
+      document.getElementById("yazDonmaChk").checked = state.yazModuDonmaKoruma;
+      document.getElementById("histInput").value = state.histerezis;
+      document.getElementById("donmaInput").value = state.donmaKorumaEsigi;
+      document.getElementById("odaRange").value = state.odaSicakligi;
+      document.getElementById("odaGoster").textContent = `${state.odaSicakligi.toFixed(1)}°C`;
+      document.getElementById("fbUrlInput").value = state.firebaseUrl;
+
+      const bg = document.getElementById("bloklarGrid");
+      bg.innerHTML = "";
+      Object.entries(state.zamanBloklari).forEach(([key, b]) => {
+        const div = document.createElement("div");
+        div.className = "block";
+        div.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <strong>${BLOK_ADLARI[key]}</strong>
+            <input type="checkbox" ${b.aktif ? "checked" : ""} onchange="blokAktif('${key}', this.checked)" />
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button onclick="blokKaydir('${key}','baslangic',-15)">-15</button>
+            <span>${b.baslangic}</span>
+            <button onclick="blokKaydir('${key}','baslangic',15)">+15</button>
+            <span>–</span>
+            <button onclick="blokKaydir('${key}','bitis',-15)">-15</button>
+            <span>${b.bitis}</span>
+            <button onclick="blokKaydir('${key}','bitis',15)">+15</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button onclick="blokHedef('${key}',-0.5)">-0.5°C</button>
+            <strong>${b.hedef.toFixed(1)}°C</strong>
+            <button onclick="blokHedef('${key}',0.5)">+0.5°C</button>
+          </div>`;
+        bg.appendChild(div);
+      });
+
+      const tb = document.getElementById("manuelTbody");
+      tb.innerHTML = "";
+      state.manuelKomutlar.forEach(k => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" ${k.aktif ? "checked" : ""} onchange="manuelToggle('${k.id}')" /></td>
+          <td>${k.baslangic} - ${k.bitis}</td>
+          <td>${Number(k.hedef).toFixed(1)}°C</td>
+          <td>${k.not}</td>
+          <td class="no-print"><button class="danger" onclick="manuelSil('${k.id}')">Sil</button></td>`;
+        tb.appendChild(tr);
+      });
+
+      const carp = raporModu === "aylik" ? 4.2 : 1;
+      const toplam = state.rapor.reduce((s, r) => s + r.saat * carp, 0);
+      const maxSaat = Math.max(1, ...state.rapor.map(r => r.saat * carp));
+      document.getElementById("raporOzet").textContent = `${raporModu === "aylik" ? "Aylık (tahmini)" : "Haftalık"} toplam çalışma: ${toplam.toFixed(1)} saat`;
+      const rg = document.getElementById("raporGrafik");
+      rg.innerHTML = "";
+      state.rapor.forEach(r => {
+        const val = r.saat * carp;
+        const pct = Math.min(100, (val / maxSaat) * 100);
+        rg.innerHTML += `<div class="bar-row"><span>${r.gun}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${val.toFixed(1)} sa</span></div>`;
+      });
+
+      if (!document.getElementById("teknikCikti").textContent) sekmeGoster("sema");
+    }
+
+    render();
+  </script>
+</body>
+</html>
