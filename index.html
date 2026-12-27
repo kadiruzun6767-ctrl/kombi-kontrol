@@ -40,6 +40,7 @@
     }
     .badge.ok { border-color: var(--ok); color: #86efac; }
     .badge.warn { border-color: var(--warn); color: #fde68a; }
+    .badge.err { border-color: var(--err); color: #fca5a5; }
     .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-top: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
@@ -78,6 +79,12 @@
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       background: var(--card); border: 1px dashed var(--accent); display: none;
     }
+    .log-box {
+      margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      background: var(--card-2); border: 1px solid var(--border); font-size: 0.82rem; color: #cbd5e1;
+    }
+    .log-box.err { border-color: var(--err); color: #fca5a5; }
+    .log-box.ok { border-color: var(--ok); color: #86efac; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; color: #000; }
@@ -167,6 +174,7 @@
         <div class="sub" style="margin-top:6px;">
           Yollar: <code>/kombi/ayarlar</code>, <code>/kombi/durum</code>, <code>/kombi/rapor</code>
         </div>
+        <div class="log-box" id="durumLog">Durum: Hazır (Yerel kayıt aktif).</div>
       </section>
 
       <section class="card">
@@ -270,6 +278,14 @@
     let raporModu = "haftalik";
     let bekleyenOnay = null;
     let aktifSekme = "sema";
+    let aktifRec = null;
+
+    function logYaz(mesaj, tip = "") {
+      const el = document.getElementById("durumLog");
+      if (!el) return;
+      el.textContent = mesaj;
+      el.className = `log-box ${tip}`.trim();
+    }
 
     function yukleState() {
       try {
@@ -281,11 +297,38 @@
       }
     }
 
-    function kaydetVeSenkronla() {
+    async function firebaseYaz(base, yol, veri) {
+      const res = await fetch(`${base}/${yol}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(veri)
+      });
+      if (!res.ok) {
+        const metin = await res.text().catch(() => "");
+        throw new Error(`${yol} HTTP ${res.status}${metin ? `: ${metin.slice(0, 120)}` : ""}`);
+      }
+    }
+
+    async function kaydetVeSenkronla(bulutTetikle = false) {
       state.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (state.cloudEnabled && state.firebaseUrl) {
-        const base = state.firebaseUrl.replace(/\/+$/, "");
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        logYaz(`Yerel kayıt hatası (localStorage): ${err.message}`, "err");
+      }
+
+      render();
+
+      if (state.cloudEnabled) {
+        const base = (state.firebaseUrl || "").trim().replace(/\/+$/, "");
+        if (!/^https:\/\/[a-z0-9.-]+firebasedatabase\.app$/i.test(base)) {
+          state.cloudEnabled = false;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          logYaz("Firebase URL geçersiz. 'https://...-rtdb...firebasedatabase.app' formatında girin.", "err");
+          return;
+        }
+
         const ayarlarPayload = {
           schemaVersion: state.schemaVersion,
           updatedAt: state.updatedAt,
@@ -297,13 +340,25 @@
           zamanBloklari: state.zamanBloklari,
           manuelKomutlar: state.manuelKomutlar
         };
-        fetch(`${base}/kombi/ayarlar.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(ayarlarPayload)
-        }).catch(() => {});
+        const durumPayload = {
+          updatedAt: state.updatedAt,
+          odaSicakligi: state.odaSicakligi,
+          roleAktif: state.roleAktif
+        };
+
+        try {
+          await Promise.all([
+            firebaseYaz(base, "kombi/ayarlar", ayarlarPayload),
+            firebaseYaz(base, "kombi/durum", durumPayload),
+            firebaseYaz(base, "kombi/rapor", state.rapor)
+          ]);
+          logYaz(`Firebase eşitlendi (${new Date().toLocaleTimeString("tr-TR")}).`, "ok");
+        } catch (err) {
+          logYaz(`Firebase hatası: ${err.message} — Yerel modda devam ediliyor.`, "err");
+        }
+      } else if (bulutTetikle) {
+        logYaz("Yerel mod aktif (localStorage). Bulut senkronizasyonu kapalı.", "ok");
       }
-      render();
     }
 
     function saatDakikaya(hhmm) {
@@ -442,42 +497,83 @@
       const onayMetin = document.getElementById("onayMetin");
       const onayBox = document.getElementById("onayBox");
       const input = document.getElementById("komutTestInput");
+      const btn = document.getElementById("mikBtn");
 
-      if (!SR) {
-        if (onayBox && onayMetin) {
-          onayBox.style.display = "block";
-          onayMetin.textContent = "Bu tarayıcıda sesli tanıma desteklenmiyor; komutu kutuya yazıp Önizle de.";
-        }
+      if (!window.isSecureContext && location.hostname !== "localhost") {
+        const msg = "Mikrofon için HTTPS veya localhost gerekli.";
+        if (onayBox && onayMetin) { onayBox.style.display = "block"; onayMetin.textContent = msg; }
+        logYaz(msg, "err");
         return;
       }
 
-      const rec = new SR();
-      rec.lang = "tr-TR";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
+      if (!SR) {
+        const msg = "Bu tarayıcıda Web Speech API desteklenmiyor; komutu kutuya yazıp Önizle de.";
+        if (onayBox && onayMetin) { onayBox.style.display = "block"; onayMetin.textContent = msg; }
+        logYaz(msg, "err");
+        return;
+      }
 
-      rec.onresult = (event) => {
-        const metin = event.results[0][0].transcript;
-        if (input) input.value = metin;
-        komutAyristirVeOnayla(metin);
-      };
-
-      rec.onerror = (event) => {
-        if (onayBox && onayMetin) {
-          onayBox.style.display = "block";
-          onayMetin.textContent = "Mikrofon hatası: " + event.error;
+      try {
+        if (aktifRec) {
+          aktifRec.stop();
+          aktifRec = null;
         }
-      };
+        const rec = new SR();
+        aktifRec = rec;
+        rec.lang = "tr-TR";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
 
-      rec.start();
+        rec.onstart = () => {
+          if (btn) btn.textContent = "Dinleniyor... (Konuşun)";
+          logYaz("Mikrofon dinliyor (tr-TR)...", "");
+        };
+
+        rec.onresult = (event) => {
+          const metin = event.results[0][0].transcript;
+          if (input) input.value = metin;
+          logYaz(`Ses algılandı: "${metin}"`, "ok");
+          komutAyristirVeOnayla(metin);
+        };
+
+        rec.onerror = (event) => {
+          const msg = `Mikrofon hatası: ${event.error}`;
+          if (onayBox && onayMetin) { onayBox.style.display = "block"; onayMetin.textContent = msg; }
+          logYaz(msg, "err");
+        };
+
+        rec.onend = () => {
+          aktifRec = null;
+          if (btn) btn.textContent = "Mikrofon (Bas-Konuş)";
+        };
+
+        rec.start();
+      } catch (err) {
+        aktifRec = null;
+        if (btn) btn.textContent = "Mikrofon (Bas-Konuş)";
+        const msg = `Mikrofon başlatılamadı: ${err.message}`;
+        if (onayBox && onayMetin) { onayBox.style.display = "block"; onayMetin.textContent = msg; }
+        logYaz(msg, "err");
+      }
     }
 
     function firebaseKaydetVeEsitle() {
-      state.firebaseUrl = document.getElementById("fbUrlInput").value.trim();
-      state.cloudEnabled = Boolean(state.firebaseUrl);
-      kaydetVeSenkronla();
+      const url = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      state.firebaseUrl = url;
+      if (!url) {
+        state.cloudEnabled = false;
+        kaydetVeSenkronla(true);
+        logYaz("Firebase URL boş; Yerel Mod aktif.", "err");
+        return;
+      }
+      state.cloudEnabled = true;
+      kaydetVeSenkronla(true);
     }
-    function firebaseKapat() { state.cloudEnabled = false; kaydetVeSenkronla(); }
+
+    function firebaseKapat() {
+      state.cloudEnabled = false;
+      kaydetVeSenkronla(true);
+    }
 
     function raporPeriyot(p) { raporModu = p; render(); }
     function ornekKayitEkle() {
@@ -505,7 +601,7 @@
       file.text().then(txt => {
         state = { ...varsayilanDurum(), ...JSON.parse(txt) };
         kaydetVeSenkronla();
-      });
+      }).catch(err => logYaz(`JSON yükleme hatası: ${err.message}`, "err"));
     }
 
     function sekmeGoster(ad) {
