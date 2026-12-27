@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bosch Condens 2500 W — Kombi Kontrol Paneli</title>
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=xQGznW6p8OLtJYoYu19GkJBJGgEhJyrHnC4YY1ERZNz8aX_tDuzAbrWxEqISKmLtFwLHRps2NKCE-Jf_h5x1RhiIW380IdL6oP-cl-dGw0N8e2wAS0wfmEZZFOYOmJyU9oo9Ji25HcDW-U5bbJV2ns2etjQL2Hl0Dx42sa6zjIX0KE6okBuwrQRTj5-_nTEfTrpRh12HhATs6DbQ-MRc2vDyC_UZuKoFCP90YbiXKW5S3BfKTSUbmjASluqz-X_HNLYB5KX553mmU68rGdEwTuauFhMm7IrMlUwjY_vpIvim52QJABqm9SM8yIpBZdSPp6NQpMVu6TYajtIGUNyNkw" charset="UTF-8"></script><style>
+  <title>Bosch Condens 2500 W - Kombi Kontrol Paneli</title>
+  <style>
     :root {
       --bg: #0f172a;
       --panel: #111827;
@@ -21,7 +21,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
@@ -45,9 +45,7 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
       grid-column: span 12;
     }
-    @media (min-width: 820px) {
-      .col-6 { grid-column: span 6; }
-    }
+    @media (min-width: 820px) { .col-6 { grid-column: span 6; } }
     h2 { margin: 0 0 10px; font-size: 1rem; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .thermo {
@@ -57,7 +55,7 @@
     .temp-val { font-size: 2.2rem; font-weight: 700; color: var(--accent); }
     button, input, select {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 8px 11px; font-size: 0.9rem;
+      border-radius: 8px; padding: 8px 12px; font-size: 0.9rem;
     }
     button { cursor: pointer; font-weight: 600; }
     button:hover { border-color: var(--accent); }
@@ -67,14 +65,14 @@
     .blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
     .block { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    .bars { display: grid; gap: 6px; margin-top: 10px; }
-    .bar-row { display: grid; grid-template-columns: 78px 1fr 64px; gap: 8px; align-items: center; font-size: 0.82rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    .bars { display: grid; gap: 8px; margin-top: 10px; }
+    .bar-row { display: grid; grid-template-columns: 70px 1fr 64px; gap: 8px; align-items: center; font-size: 0.82rem; }
     .bar-track { background: var(--card); height: 12px; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); }
     pre {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; overflow: auto; font-size: 0.8rem; max-height: 280px;
+      padding: 12px; overflow: auto; font-size: 0.8rem; max-height: 260px;
     }
     .onay-box {
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
@@ -91,11 +89,11 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Bosch Condens 2500 W — Kombi Kontrol Paneli</h1>
+        <h1>Bosch Condens 2500 W - Kombi Kontrol Paneli</h1>
         <div class="sub" id="kuralOzeti">Aktif kural yükleniyor...</div>
       </div>
       <div class="badges">
-        <span class="badge" id="roleBadge">Röle: BEKLEMEDE</span>
+        <span class="badge warn" id="roleBadge">Röle: BEKLEMEDE</span>
         <span class="badge" id="cloudBadge">Mod: Yerel (localStorage)</span>
       </div>
     </div>
@@ -105,11 +103,11 @@
         <h2>Termostat, Mod ve Histerezis</h2>
         <div class="thermo">
           <div>
-            <div class="sub">Hedef Sıcaklık</div>
+            <div class="sub">Hedef Sıcaklık (Üst Sınır: 45.0°C)</div>
             <div class="temp-val" id="hedefGoster">22.0°C</div>
             <div class="sub" id="bantGoster">Aç: 21.5°C / Kapat: 22.5°C</div>
           </div>
-          <div class="row">
+          <div class="row no-print">
             <button onclick="hedefAdim(-0.5)">-0.5°C</button>
             <button onclick="hedefAdim(0.5)">+0.5°C</button>
           </div>
@@ -133,13 +131,13 @@
             <input type="number" id="histInput" step="0.1" min="0.2" max="1.5" style="width:76px;" onchange="histDegistir(this.value)" />
           </label>
           <label>Donma Eşiği (°C):
-            <input type="number" id="donmaInput" step="0.5" min="3" max="10" style="width:76px;" onchange="donmaDegistir(this.value)" />
+            <input type="number" id="donmaInput" step="0.5" min="1" max="10" style="width:76px;" onchange="donmaDegistir(this.value)" />
           </label>
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <label>Simüle Oda Sıcaklığı:
-            <input type="range" id="odaRange" min="2" max="28" step="0.5" oninput="odaDegistir(this.value)" />
+          <label style="flex:1;">Simüle Oda Sıcaklığı:
+            <input type="range" id="odaRange" min="2" max="45" step="0.5" oninput="odaDegistir(this.value)" />
             <span id="odaGoster">20.5°C</span>
           </label>
         </div>
@@ -149,14 +147,15 @@
         <h2>Onaylı Sesli Komut (tr-TR) &amp; Firebase</h2>
         <div class="row no-print">
           <button class="primary" id="mikBtn" onclick="sesliDinle()">Mikrofon (Bas-Konuş)</button>
-          <input type="text" id="komutTestInput" placeholder="Örn: Kombiyi 21 buçuk derece yap" style="flex:1;min-width:190px;" />
+          <input type="text" id="komutTestInput" placeholder="Örn: kombiyi 25 derece yap" style="flex:1;min-width:190px;" />
           <button onclick="komutAyristirVeOnayla(document.getElementById('komutTestInput').value)">Önizle</button>
         </div>
+
         <div class="onay-box" id="onayBox">
           <div id="onayMetin"></div>
           <div class="row" style="margin-top:8px;">
             <button class="primary" id="onaylaBtn" onclick="onaylananKomutuUygula()">Onayla</button>
-            <button onclick="onayiIptalEt()">İptal</button>
+            <button onclick="onayIptalEt()">İptal</button>
           </div>
         </div>
 
@@ -165,21 +164,23 @@
           <button onclick="firebaseKaydetVeEsitle()">Buluta Bağla / Eşitle</button>
           <button onclick="firebaseKapat()">Yerel Mod</button>
         </div>
-        <div class="sub" style="margin-top:6px;">Yollar: <code>/kombi/ayarlar</code>, <code>/kombi/durum</code>, <code>/kombi/rapor</code></div>
+        <div class="sub" style="margin-top:6px;">
+          Yollar: <code>/kombi/ayarlar</code>, <code>/kombi/durum</code>, <code>/kombi/rapor</code>
+        </div>
       </section>
 
       <section class="card">
-        <h2>4'lü Zaman Blokları (Hafta İçi / Hafta Sonu — Gece / Gündüz)</h2>
+        <h2>4 Zaman Blokları (Hafta İçi / Hafta Sonu - Gece / Gündüz)</h2>
         <div class="blocks" id="bloklarGrid"></div>
       </section>
 
       <section class="card">
-        <h2>Dışarıdan Komut — Manuel Saat Satırları</h2>
+        <h2>Dışarıdan Komut - Manuel Saat Satırları</h2>
         <div class="row no-print" style="margin-bottom:10px;">
           <input type="time" id="mBas" value="14:30" />
           <input type="time" id="mBit" value="16:00" />
-          <input type="number" id="mHedef" step="0.5" min="5" max="30" value="22.5" style="width:82px;" />
-          <input type="text" id="mNot" placeholder="Not (ör. Eve dönüş)" style="flex:1;min-width:140px;" />
+          <input type="number" id="mHedef" step="0.5" min="5" max="45" value="22.5" style="width:82px;" />
+          <input type="text" id="mNot" placeholder="Not (Ör. Eve dönüş)" style="flex:1;min-width:140px;" />
           <button class="primary" onclick="manuelSatirEkle()">Satır Ekle</button>
         </div>
         <table>
@@ -217,7 +218,6 @@
             <button onclick="sekmeGoster('sema')">Seri + Bypass Şema</button>
             <button onclick="sekmeGoster('esp')">ESP32 C++</button>
             <button onclick="sekmeGoster('json')">JSON Şema</button>
-            <button onclick="testleriCalistir()">Test Paketi</button>
           </div>
         </div>
         <pre id="teknikCikti"></pre>
@@ -247,10 +247,10 @@
       odaSicakligi: 20.5,
       roleAktif: false,
       zamanBloklari: {
-        haftaIciGunduz: { aktif: true, baslangic: "07:00", bitis: "18:00", hedef: 21.0 },
-        haftaIciGece:   { aktif: true, baslangic: "18:00", bitis: "23:30", hedef: 22.0 },
-        haftaSonuGunduz:{ aktif: true, baslangic: "09:00", bitis: "20:00", hedef: 22.0 },
-        haftaSonuGece:  { aktif: true, baslangic: "20:00", bitis: "23:45", hedef: 20.5 }
+        haftaIciGunduz: { aktif: true, baslangic: "07:00", bitis: "18:00", hedef: 22.0 },
+        haftaIciGece: { aktif: true, baslangic: "18:00", bitis: "23:30", hedef: 22.0 },
+        haftaSonuGunduz: { aktif: true, baslangic: "09:00", bitis: "20:00", hedef: 22.0 },
+        haftaSonuGece: { aktif: true, baslangic: "20:00", bitis: "23:45", hedef: 20.5 }
       },
       manuelKomutlar: [
         { id: "cmd_1", aktif: true, baslangic: "14:30", bitis: "16:00", hedef: 22.5, not: "Öğleden sonra" }
@@ -269,6 +269,7 @@
     let state = yukleState();
     let raporModu = "haftalik";
     let bekleyenOnay = null;
+    let aktifSekme = "sema";
 
     function yukleState() {
       try {
@@ -305,16 +306,16 @@
       render();
     }
 
+    function saatDakikaya(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
     function dakikaKaydir(hhmm, deltaDk) {
       const [h, m] = hhmm.split(":").map(Number);
       let total = (h * 60 + m + deltaDk) % 1440;
       if (total < 0) total += 1440;
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-    }
-
-    function saatDakikaya(hhmm) {
-      const [h, m] = hhmm.split(":").map(Number);
-      return h * 60 + m;
     }
 
     function araliktaMi(simdiDk, bas, bit) {
@@ -358,13 +359,13 @@
     }
 
     function hedefAdim(d) {
-      state.hedefSicaklik = Math.min(65, Math.max(5, Number((state.hedefSicaklik + d).toFixed(1))));
+      state.hedefSicaklik = Number(Math.min(45, Math.max(5, Number(state.hedefSicaklik) + d)).toFixed(1));
       kaydetVeSenkronla();
     }
     function modDegistir(v) { state.mode = v; kaydetVeSenkronla(); }
     function yazDonmaDegistir(v) { state.yazModuDonmaKoruma = Boolean(v); kaydetVeSenkronla(); }
     function histDegistir(v) { state.histerezis = Math.min(1.5, Math.max(0.2, Number(v) || 0.5)); kaydetVeSenkronla(); }
-    function donmaDegistir(v) { state.donmaKorumaEsigi = Math.min(10, Math.max(3, Number(v) || 6)); kaydetVeSenkronla(); }
+    function donmaDegistir(v) { state.donmaKorumaEsigi = Math.min(10, Math.max(1, Number(v) || 6)); kaydetVeSenkronla(); }
     function odaDegistir(v) { state.odaSicakligi = Number(v); kaydetVeSenkronla(); }
 
     function blokKaydir(key, alan, deltaDk) {
@@ -373,15 +374,15 @@
     }
     function blokHedef(key, d) {
       const b = state.zamanBloklari[key];
-      b.hedef = Math.min(65, Math.max(5, Number((b.hedef + d).toFixed(1))));
+      b.hedef = Number(Math.min(45, Math.max(5, Number(b.hedef) + d)).toFixed(1));
       kaydetVeSenkronla();
     }
     function blokAktif(key, v) { state.zamanBloklari[key].aktif = Boolean(v); kaydetVeSenkronla(); }
 
     function manuelSatirEkle() {
-      const bas = document.getElementById("mBas").value || "14:00";
-      const bit = document.getElementById("mBit").value || "15:00";
-      const hedef = Math.min(65, Math.max(5, Number(document.getElementById("mHedef").value) || 22));
+      const bas = document.getElementById("mBas").value || "14:30";
+      const bit = document.getElementById("mBit").value || "16:00";
+      const hedef = Number(Math.min(45, Math.max(5, Number(document.getElementById("mHedef").value) || 22.5)).toFixed(1));
       const not = document.getElementById("mNot").value.trim() || "Manuel komut";
       state.manuelKomutlar.push({ id: "cmd_" + Date.now(), aktif: true, baslangic: bas, bitis: bit, hedef, not });
       document.getElementById("mNot").value = "";
@@ -397,23 +398,20 @@
       kaydetVeSenkronla();
     }
 
-    function normalizeSaat(metin) {
-      const m = metin.match(/\b([01]?\d|2[0-3])[:.\s]?([0-5]\d)\b/);
-      return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
-    }
-
     function parseSesliKomut(raw) {
       const t = (raw || "").toLowerCase().trim();
-      const dm = t.match(/(\d{1,2})(?:\s*(?:buçuk|virgül\s*beş|nokta\s*beş)|[.,]5)?\s*derece/);
+      const dm = t.match(/(\d{1,2}(?:[.,]\d)?)(?:\s*(?:buçuk|bucuk|virgül|virgul|nokta\s*beş|nokta\s*bes))?\s*derece?/);
       if (dm) {
-        let val = parseFloat(dm[1]);
-        if (/buçuk|virgül\s*beş|nokta\s*beş|[.,]5/.test(dm[0])) val += 0.5;
-        return { tip: "hedefSicaklik", deger: val, gecerli: val >= 5 && val <= 65, ozet: `Hedef sıcaklık → ${val.toFixed(1)}°C` };
+        let val = parseFloat(dm[1].replace(",", "."));
+        if (/(buçuk|bucuk|virgül|virgul|nokta\s*beş|nokta\s*bes)/.test(t) && !/[.,]5/.test(dm[1])) val += 0.5;
+        if (val >= 5 && val <= 45) {
+          return { tip: "hedefSicaklik", deger: val, gecerli: true, ozet: `Hedef sıcaklık → ${val.toFixed(1)}°C` };
+        }
       }
       if (/yaz\s*mod/.test(t)) return { tip: "mode", deger: "yaz", gecerli: true, ozet: "Mod → Yaz (Isıtma Kilidi)" };
-      if (/kış\s*mod/.test(t)) return { tip: "mode", deger: "kis", gecerli: true, ozet: "Mod → Kış" };
-      if (/donma\s*koruma.*aç/.test(t)) return { tip: "yazModuDonmaKoruma", deger: true, gecerli: true, ozet: "Yaz Modu Donma Koruma → AÇIK" };
-      if (/donma\s*koruma.*kapat/.test(t)) return { tip: "yazModuDonmaKoruma", deger: false, gecerli: true, ozet: "Yaz Modu Donma Koruma → KAPALI" };
+      if (/kış\s*mod|kis\s*mod/.test(t)) return { tip: "mode", deger: "kis", gecerli: true, ozet: "Mod → Kış" };
+      if (/donma.*aç|donma.*ac/.test(t)) return { tip: "yazModuDonmaKoruma", deger: true, gecerli: true, ozet: "Yaz Modu Donma Koruma → AÇIK" };
+      if (/donma.*kapat/.test(t)) return { tip: "yazModuDonmaKoruma", deger: false, gecerli: true, ozet: "Yaz Modu Donma Koruma → KAPALI" };
       return { tip: "bilinmeyen", deger: null, gecerli: false, ozet: "Komut tanınamadı veya sınır dışı." };
     }
 
@@ -424,66 +422,66 @@
       document.getElementById("onayMetin").textContent = `Algılanan: "${raw}" → ${bekleyenOnay.ozet}`;
       document.getElementById("onaylaBtn").disabled = !bekleyenOnay.gecerli;
     }
+
     function onaylananKomutuUygula() {
       if (!bekleyenOnay || !bekleyenOnay.gecerli) return;
       if (bekleyenOnay.tip === "hedefSicaklik") state.hedefSicaklik = bekleyenOnay.deger;
       if (bekleyenOnay.tip === "mode") state.mode = bekleyenOnay.deger;
       if (bekleyenOnay.tip === "yazModuDonmaKoruma") state.yazModuDonmaKoruma = bekleyenOnay.deger;
-      onayiIptalEt();
+      onayIptalEt();
       kaydetVeSenkronla();
     }
-    function onayiIptalEt() {
+
+    function onayIptalEt() {
       bekleyenOnay = null;
       document.getElementById("onayBox").style.display = "none";
     }
 
+    function sesliDinle() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const onayMetin = document.getElementById("onayMetin");
+      const onayBox = document.getElementById("onayBox");
+      const input = document.getElementById("komutTestInput");
+
+      if (!SR) {
+        if (onayBox && onayMetin) {
+          onayBox.style.display = "block";
+          onayMetin.textContent = "Bu tarayıcıda sesli tanıma desteklenmiyor; komutu kutuya yazıp Önizle de.";
+        }
+        return;
+      }
+
+      const rec = new SR();
+      rec.lang = "tr-TR";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (event) => {
+        const metin = event.results[0][0].transcript;
+        if (input) input.value = metin;
+        komutAyristirVeOnayla(metin);
+      };
+
+      rec.onerror = (event) => {
+        if (onayBox && onayMetin) {
+          onayBox.style.display = "block";
+          onayMetin.textContent = "Mikrofon hatası: " + event.error;
+        }
+      };
+
+      rec.start();
+    }
 
     function firebaseKaydetVeEsitle() {
       state.firebaseUrl = document.getElementById("fbUrlInput").value.trim();
       state.cloudEnabled = Boolean(state.firebaseUrl);
       kaydetVeSenkronla();
     }
-    function firebaseKapat() {
-      state.cloudEnabled = false;
-      kaydetVeSenkronla();
-    }
+    function firebaseKapat() { state.cloudEnabled = false; kaydetVeSenkronla(); }
 
     function raporPeriyot(p) { raporModu = p; render(); }
-    function ornekKayitEkle() {}
-      function sesliDinle() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const onayMetin = document.getElementById("onayMetin");
-  const onayBox = document.getElementById("onayBox");
-  const input = document.getElementById("komutTestInput");
-
-  if (!SR) {
-    if (onayBox && onayMetin) {
-      onayBox.style.display = "block";
-      onayMetin.textContent = "Bu tarayıcıda sesli tanıma desteklenmiyor; komutu kutuya yazıp Önizle de.";
-    }
-    return;
-  }
-
-  const rec = new SR();
-  rec.lang = "tr-TR";
-  rec.interimResults = false;
-  rec.maxAlternatives = 1;
-
-  rec.onresult = (event) => {
-    const metin = event.results[0][0].transcript;
-    if (input) input.value = metin;
-    komutAyristirVeOnayla(metin);
-  };
-
-  rec.onerror = (event) => {
-    if (onayBox && onayMetin) {
-      onayBox.style.display = "block";
-      onayMetin.textContent = "Mikrofon hatası: " + event.error;
-    }
-  };
-
-  rec.start();
-}state.rapor.push({ gun: `K${state.rapor.length + 1}`, saat: 1.5, kaynak: "manuel" });
+    function ornekKayitEkle() {
+      state.rapor.push({ gun: `K${state.rapor.length + 1}`, saat: 1.5, kaynak: "manuel" });
       kaydetVeSenkronla();
     }
     function csvIndir() {
@@ -511,16 +509,19 @@
     }
 
     function sekmeGoster(ad) {
+      aktifSekme = ad;
       const pre = document.getElementById("teknikCikti");
       if (ad === "sema") {
         pre.textContent = [
-          "Bosch Condens 2500 W (Kuru Kontak 1-2)",
-          "  1 ──► Oda Termostatı COM",
-          "        NO ──┬──► ESP32 Röle COM ── NO ──► 2",
-          "             └──► Bypass Anahtarı (1P1T) ──► 2",
+          "Bosch Condens 2500 W (Kuru Kontak 1-2):",
+          "  1 -> Oda Termostatı COM",
+          "  2 -> ESP32 Röle COM - NO -> 2",
+          "       └─ Bypass Anahtarı (1P1T) -> 2",
           "ESP32: GPIO26=Röle IN, GPIO4=DHT22, 5V=VCC, GND=GND"
         ].join("\n");
-      } else if (ad === "json") {
+      } else if (ad === "esp") {
+        pre.textContent = "// ESP32 RTDB polling: /kombi/ayarlar.json -> GPIO26 röle kontrolü";
+      } else {
         pre.textContent = JSON.stringify({
           schemaVersion: state.schemaVersion,
           mode: state.mode,
@@ -528,22 +529,9 @@
           histerezis: state.histerezis,
           yazModuDonmaKoruma: state.yazModuDonmaKoruma,
           donmaKorumaEsigi: state.donmaKorumaEsigi,
-          zamanBloklari: state.zamanBloklari,
-          manuelKomutlar: state.manuelKomutlar
+          zamanBloklari: state.zamanBloklari
         }, null, 2);
-      } else {
-        pre.textContent = "// /kombi/ayarlar.json okuyup GPIO 26 kuru kontak röleyi sürer.\n// mode == 'yaz' && !yazModuDonmaKoruma -> role = false;";
       }
-    }
-
-    function testleriCalistir() {
-      const tests = [
-        ["bucuk", parseSesliKomut("Kombiyi 21 buçuk derece yap").deger === 21.5],
-        ["sinir", parseSesliKomut("Kombiyi 45 derece yap").gecerli === false],
-        ["yaz", parseSesliKomut("Yaz moduna al").deger === "yaz"],
-        ["saat", normalizeSaat("14 30") === "14:30"]
-      ];
-      document.getElementById("teknikCikti").textContent = JSON.stringify(tests, null, 2);
     }
 
     function render() {
@@ -559,7 +547,7 @@
       cb.textContent = state.cloudEnabled ? "Mod: Firebase Bulut" : "Mod: Yerel (localStorage)";
       cb.className = `badge ${state.cloudEnabled ? "ok" : ""}`;
 
-      document.getElementById("hedefGoster").textContent = `${state.hedefSicaklik.toFixed(1)}°C`;
+      document.getElementById("hedefGoster").textContent = `${Number(state.hedefSicaklik).toFixed(1)}°C`;
       const refTemp = kural.hedef ?? state.hedefSicaklik;
       document.getElementById("bantGoster").textContent = `Aç: ${(refTemp - state.histerezis).toFixed(1)}°C / Kapat: ${(refTemp + state.histerezis).toFixed(1)}°C`;
       document.getElementById("modeSelect").value = state.mode;
@@ -567,7 +555,7 @@
       document.getElementById("histInput").value = state.histerezis;
       document.getElementById("donmaInput").value = state.donmaKorumaEsigi;
       document.getElementById("odaRange").value = state.odaSicakligi;
-      document.getElementById("odaGoster").textContent = `${state.odaSicakligi.toFixed(1)}°C`;
+      document.getElementById("odaGoster").textContent = `${Number(state.odaSicakligi).toFixed(1)}°C`;
       document.getElementById("fbUrlInput").value = state.firebaseUrl;
 
       const bg = document.getElementById("bloklarGrid");
@@ -584,14 +572,12 @@
             <button onclick="blokKaydir('${key}','baslangic',-15)">-15</button>
             <span>${b.baslangic}</span>
             <button onclick="blokKaydir('${key}','baslangic',15)">+15</button>
-            <span>–</span>
-            <button onclick="blokKaydir('${key}','bitis',-15)">-15</button>
             <span>${b.bitis}</span>
             <button onclick="blokKaydir('${key}','bitis',15)">+15</button>
           </div>
           <div class="row" style="margin-top:8px;">
             <button onclick="blokHedef('${key}',-0.5)">-0.5°C</button>
-            <strong>${b.hedef.toFixed(1)}°C</strong>
+            <strong>${Number(b.hedef).toFixed(1)}°C</strong>
             <button onclick="blokHedef('${key}',0.5)">+0.5°C</button>
           </div>`;
         bg.appendChild(div);
@@ -619,10 +605,11 @@
       state.rapor.forEach(r => {
         const val = r.saat * carp;
         const pct = Math.min(100, (val / maxSaat) * 100);
-        rg.innerHTML += `<div class="bar-row"><span>${r.gun}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${val.toFixed(1)} sa</span></div>`;
+        rg.innerHTML += `<div class="bar-row"><span>${r.gun}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${val.toFixed(1)}sa</span></div>`;
       });
 
-      if (!document.getElementById("teknikCikti").textContent) sekmeGoster("sema");}
+      sekmeGoster(aktifSekme);
+    }
 
     render();
   </script>
