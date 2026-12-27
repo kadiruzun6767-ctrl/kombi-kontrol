@@ -358,7 +358,7 @@
     }
 
     function hedefAdim(d) {
-      state.hedefSicaklik = Math.min(30, Math.max(5, Number((state.hedefSicaklik + d).toFixed(1))));
+      state.hedefSicaklik = Math.min(65, Math.max(5, Number((state.hedefSicaklik + d).toFixed(1))));
       kaydetVeSenkronla();
     }
     function modDegistir(v) { state.mode = v; kaydetVeSenkronla(); }
@@ -373,7 +373,7 @@
     }
     function blokHedef(key, d) {
       const b = state.zamanBloklari[key];
-      b.hedef = Math.min(30, Math.max(5, Number((b.hedef + d).toFixed(1))));
+      b.hedef = Math.min(65, Math.max(5, Number((b.hedef + d).toFixed(1))));
       kaydetVeSenkronla();
     }
     function blokAktif(key, v) { state.zamanBloklari[key].aktif = Boolean(v); kaydetVeSenkronla(); }
@@ -381,7 +381,7 @@
     function manuelSatirEkle() {
       const bas = document.getElementById("mBas").value || "14:00";
       const bit = document.getElementById("mBit").value || "15:00";
-      const hedef = Math.min(30, Math.max(5, Number(document.getElementById("mHedef").value) || 22));
+      const hedef = Math.min(65, Math.max(5, Number(document.getElementById("mHedef").value) || 22));
       const not = document.getElementById("mNot").value.trim() || "Manuel komut";
       state.manuelKomutlar.push({ id: "cmd_" + Date.now(), aktif: true, baslangic: bas, bitis: bit, hedef, not });
       document.getElementById("mNot").value = "";
@@ -408,7 +408,7 @@
       if (dm) {
         let val = parseFloat(dm[1]);
         if (/buçuk|virgül\s*beş|nokta\s*beş|[.,]5/.test(dm[0])) val += 0.5;
-        return { tip: "hedefSicaklik", deger: val, gecerli: val >= 5 && val <= 30, ozet: `Hedef sıcaklık → ${val.toFixed(1)}°C` };
+        return { tip: "hedefSicaklik", deger: val, gecerli: val >= 5 && val <= 65, ozet: `Hedef sıcaklık → ${val.toFixed(1)}°C` };
       }
       if (/yaz\s*mod/.test(t)) return { tip: "mode", deger: "yaz", gecerli: true, ozet: "Mod → Yaz (Isıtma Kilidi)" };
       if (/kış\s*mod/.test(t)) return { tip: "mode", deger: "kis", gecerli: true, ozet: "Mod → Kış" };
@@ -437,21 +437,6 @@
       document.getElementById("onayBox").style.display = "none";
     }
 
-    function sesliDinle() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        komutAyristirVeOnayla(document.getElementById("komutTestInput").value || "Kombiyi 22 derece yap");
-        return;
-      }
-      const rec = new SR();
-      rec.lang = "tr-TR";
-      rec.onresult = e => {
-        const metin = e.results[0][0].transcript;
-        document.getElementById("komutTestInput").value = metin;
-        komutAyristirVeOnayla(metin);
-      };
-      rec.start();
-    }
 
     function firebaseKaydetVeEsitle() {
       state.firebaseUrl = document.getElementById("fbUrlInput").value.trim();
@@ -464,8 +449,41 @@
     }
 
     function raporPeriyot(p) { raporModu = p; render(); }
-    function ornekKayitEkle() {
-      state.rapor.push({ gun: `K${state.rapor.length + 1}`, saat: 1.5, kaynak: "manuel" });
+    function ornekKayitEkle() {}
+      function sesliDinle() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const onayMetin = document.getElementById("onayMetin");
+  const onayBox = document.getElementById("onayBox");
+  const input = document.getElementById("komutTestInput");
+
+  if (!SR) {
+    if (onayBox && onayMetin) {
+      onayBox.style.display = "block";
+      onayMetin.textContent = "Bu tarayıcıda sesli tanıma desteklenmiyor; komutu kutuya yazıp Önizle de.";
+    }
+    return;
+  }
+
+  const rec = new SR();
+  rec.lang = "tr-TR";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  rec.onresult = (event) => {
+    const metin = event.results[0][0].transcript;
+    if (input) input.value = metin;
+    komutAyristirVeOnayla(metin);
+  };
+
+  rec.onerror = (event) => {
+    if (onayBox && onayMetin) {
+      onayBox.style.display = "block";
+      onayMetin.textContent = "Mikrofon hatası: " + event.error;
+    }
+  };
+
+  rec.start();
+}state.rapor.push({ gun: `K${state.rapor.length + 1}`, saat: 1.5, kaynak: "manuel" });
       kaydetVeSenkronla();
     }
     function csvIndir() {
@@ -604,8 +622,7 @@
         rg.innerHTML += `<div class="bar-row"><span>${r.gun}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${val.toFixed(1)} sa</span></div>`;
       });
 
-      if (!document.getElementById("teknikCikti").textContent) sekmeGoster("sema");
-    }
+      if (!document.getElementById("teknikCikti").textContent) sekmeGoster("sema");}
 
     render();
   </script>
