@@ -2,8 +2,21 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bosch Condens 2500 W - Kombi Kontrol Paneli</title>
+  <meta name="application-name" content="Kombi Kontrol" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kombi Kontrol" />
+  <link
+    id="appleTouchIcon"
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='fl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fb923c'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='34' y='28' width='112' height='124' rx='20' fill='%23111827' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='90' cy='76' r='28' fill='%230b1220' stroke='%23334155' stroke-width='3'/%3E%3Cpath d='M90 54c10 11 16 19 16 28a16 16 0 0 1-32 0c0-7 4-14 10-20-1 6 2 10 6 10 0-7 0-16 0-28z' fill='url(%23fl)'/%3E%3Crect x='54' y='116' width='72' height='8' rx='4' fill='%2338bdf8'/%3E%3Crect x='64' y='130' width='52' height='6' rx='3' fill='%2364748b'/%3E%3C/svg%3E"
+  />
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <style>
     :root {
       --bg: #0f172a;
@@ -25,6 +38,8 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
     .top {
@@ -174,7 +189,7 @@
         <div class="sub" style="margin-top:6px;">
           Yollar: <code>/kombi/ayarlar</code>, <code>/kombi/durum</code>, <code>/kombi/rapor</code>
         </div>
-        <div class="log-box" id="durumLog">Durum: Hazır (Yerel kayıt aktif).</div>
+        <div class="log-box" id="durumLog">Durum: Bulut bağlantısı kontrol ediliyor...</div>
       </section>
 
       <section class="card">
@@ -234,6 +249,31 @@
   </div>
 
   <script>
+    const KOMBİ_IKON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='fl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fb923c'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='34' y='28' width='112' height='124' rx='20' fill='%23111827' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='90' cy='76' r='28' fill='%230b1220' stroke='%23334155' stroke-width='3'/%3E%3Cpath d='M90 54c10 11 16 19 16 28a16 16 0 0 1-32 0c0-7 4-14 10-20-1 6 2 10 6 10 0-7 0-16 0-28z' fill='url(%23fl)'/%3E%3Crect x='54' y='116' width='72' height='8' rx='4' fill='%2338bdf8'/%3E%3Crect x='64' y='130' width='52' height='6' rx='3' fill='%2364748b'/%3E%3C/svg%3E";
+
+    (function setupManifest() {
+      const link = document.getElementById("pwaManifestLink");
+      if (!link) return;
+      const manifest = {
+        name: "Bosch Condens 2500 W - Kombi Kontrol",
+        short_name: "Kombi Kontrol",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: KOMBİ_IKON_SVG,
+            sizes: "180x180",
+            type: "image/svg+xml",
+            purpose: "any"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      link.href = URL.createObjectURL(blob);
+    })();
+
     const STORAGE_KEY = "bosch_kombi_state_v1";
     const DEFAULT_FB_URL = "https://kombi-kontrol-c8a0e-default-rtdb.europe-west1.firebasedatabase.app";
     const BLOK_ADLARI = {
@@ -337,12 +377,10 @@
         const ayarlar = data.ayarlar || {};
         const durum = data.durum || {};
         const remoteUpdated = ayarlar.updatedAt || durum.updatedAt || "";
-        const remoteMs = Date.parse(remoteUpdated) || 0;
-        const localMs = Date.parse(state.updatedAt) || 0;
 
         if (Date.now() < yazmaKilidiUntil) return false;
 
-        if (remoteMs > localMs || (!state.updatedAt && remoteUpdated)) {
+        if (remoteUpdated && remoteUpdated !== state.updatedAt) {
           if (typeof ayarlar.schemaVersion === "number") state.schemaVersion = ayarlar.schemaVersion;
           if (typeof ayarlar.mode === "string") state.mode = ayarlar.mode;
           if (typeof ayarlar.hedefSicaklik === "number") state.hedefSicaklik = Number(ayarlar.hedefSicaklik);
@@ -359,7 +397,7 @@
           if (typeof durum.roleAktif === "boolean") state.roleAktif = durum.roleAktif;
           if (Array.isArray(data.rapor)) state.rapor = data.rapor;
 
-          state.updatedAt = remoteUpdated || new Date().toISOString();
+          state.updatedAt = remoteUpdated;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           render();
           if (!sessiz) {
