@@ -18,7 +18,7 @@
       --warn: #f59e0b;
       --err: #ef4444;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -235,6 +235,7 @@
 
   <script>
     const STORAGE_KEY = "bosch_kombi_state_v1";
+    const DEFAULT_FB_URL = "https://kombi-kontrol-c8a0e-default-rtdb.europe-west1.firebasedatabase.app";
     const BLOK_ADLARI = {
       haftaIciGunduz: "Hafta İçi Gündüz",
       haftaIciGece: "Hafta İçi Gece",
@@ -245,8 +246,8 @@
     const varsayilanDurum = () => ({
       schemaVersion: 1,
       updatedAt: new Date().toISOString(),
-      firebaseUrl: "",
-      cloudEnabled: false,
+      firebaseUrl: DEFAULT_FB_URL,
+      cloudEnabled: true,
       mode: "kis",
       hedefSicaklik: 22.0,
       histerezis: 0.5,
@@ -279,6 +280,8 @@
     let bekleyenOnay = null;
     let aktifSekme = "sema";
     let aktifRec = null;
+    let pollTimer = null;
+    let yazmaKilidiUntil = 0;
 
     function logYaz(mesaj, tip = "") {
       const el = document.getElementById("durumLog");
@@ -291,10 +294,21 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return varsayilanDurum();
-        return { ...varsayilanDurum(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...varsayilanDurum(),
+          ...parsed,
+          firebaseUrl: (parsed.firebaseUrl || DEFAULT_FB_URL).trim().replace(/\/+$/, ""),
+          zamanBloklari: { ...varsayilanDurum().zamanBloklari, ...(parsed.zamanBloklari || {}) }
+        };
       } catch {
         return varsayilanDurum();
       }
+    }
+
+    function gecerliFbUrl(raw) {
+      const base = (raw || "").trim().replace(/\/+$/, "");
+      return /^https:\/\/[a-z0-9.-]+firebasedatabase\.app$/i.test(base) ? base : "";
     }
 
     async function firebaseYaz(base, yol, veri) {
@@ -309,8 +323,60 @@
       }
     }
 
+    async function firebaseOkuVeUygula(sessiz = false) {
+      if (!state.cloudEnabled) return false;
+      const base = gecerliFbUrl(state.firebaseUrl);
+      if (!base) return false;
+
+      try {
+        const res = await fetch(`${base}/kombi.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || typeof data !== "object") return false;
+
+        const ayarlar = data.ayarlar || {};
+        const durum = data.durum || {};
+        const remoteUpdated = ayarlar.updatedAt || durum.updatedAt || "";
+        const remoteMs = Date.parse(remoteUpdated) || 0;
+        const localMs = Date.parse(state.updatedAt) || 0;
+
+        if (Date.now() < yazmaKilidiUntil) return false;
+
+        if (remoteMs > localMs || (!state.updatedAt && remoteUpdated)) {
+          if (typeof ayarlar.schemaVersion === "number") state.schemaVersion = ayarlar.schemaVersion;
+          if (typeof ayarlar.mode === "string") state.mode = ayarlar.mode;
+          if (typeof ayarlar.hedefSicaklik === "number") state.hedefSicaklik = Number(ayarlar.hedefSicaklik);
+          if (typeof ayarlar.histerezis === "number") state.histerezis = Number(ayarlar.histerezis);
+          if (typeof ayarlar.yazModuDonmaKoruma === "boolean") state.yazModuDonmaKoruma = ayarlar.yazModuDonmaKoruma;
+          if (typeof ayarlar.donmaKorumaEsigi === "number") state.donmaKorumaEsigi = Number(ayarlar.donmaKorumaEsigi);
+          if (ayarlar.zamanBloklari && typeof ayarlar.zamanBloklari === "object") {
+            state.zamanBloklari = { ...state.zamanBloklari, ...ayarlar.zamanBloklari };
+          }
+          if (Array.isArray(ayarlar.manuelKomutlar)) {
+            state.manuelKomutlar = ayarlar.manuelKomutlar;
+          }
+          if (typeof durum.odaSicakligi === "number") state.odaSicakligi = Number(durum.odaSicakligi);
+          if (typeof durum.roleAktif === "boolean") state.roleAktif = durum.roleAktif;
+          if (Array.isArray(data.rapor)) state.rapor = data.rapor;
+
+          state.updatedAt = remoteUpdated || new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          if (!sessiz) {
+            logYaz(`Firebase'den çekildi (${new Date().toLocaleTimeString("tr-TR")}).`, "ok");
+          }
+          return true;
+        }
+        return false;
+      } catch (err) {
+        if (!sessiz) logYaz(`Firebase okuma hatası: ${err.message}`, "err");
+        return false;
+      }
+    }
+
     async function kaydetVeSenkronla(bulutTetikle = false) {
       state.updatedAt = new Date().toISOString();
+      yazmaKilidiUntil = Date.now() + 2500;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
@@ -320,8 +386,8 @@
       render();
 
       if (state.cloudEnabled) {
-        const base = (state.firebaseUrl || "").trim().replace(/\/+$/, "");
-        if (!/^https:\/\/[a-z0-9.-]+firebasedatabase\.app$/i.test(base)) {
+        const base = gecerliFbUrl(state.firebaseUrl);
+        if (!base) {
           state.cloudEnabled = false;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           render();
@@ -359,6 +425,15 @@
       } else if (bulutTetikle) {
         logYaz("Yerel mod aktif (localStorage). Bulut senkronizasyonu kapalı.", "ok");
       }
+    }
+
+    function canliDinlemeyiBaslat() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (state.cloudEnabled && !document.hidden) {
+          firebaseOkuVeUygula(true);
+        }
+      }, 3000);
     }
 
     function saatDakikaya(hhmm) {
@@ -557,17 +632,23 @@
       }
     }
 
-    function firebaseKaydetVeEsitle() {
-      const url = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+    async function firebaseKaydetVeEsitle() {
+      const url = (document.getElementById("fbUrlInput").value || DEFAULT_FB_URL).trim().replace(/\/+$/, "");
       state.firebaseUrl = url;
-      if (!url) {
+      if (!gecerliFbUrl(url)) {
         state.cloudEnabled = false;
         kaydetVeSenkronla(true);
-        logYaz("Firebase URL boş; Yerel Mod aktif.", "err");
+        logYaz("Firebase URL geçersiz; Yerel Mod aktif.", "err");
         return;
       }
       state.cloudEnabled = true;
-      kaydetVeSenkronla(true);
+      state.updatedAt = "";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const cekildi = await firebaseOkuVeUygula(false);
+      if (!cekildi) {
+        await kaydetVeSenkronla(true);
+      }
+      canliDinlemeyiBaslat();
     }
 
     function firebaseKapat() {
@@ -708,6 +789,10 @@
     }
 
     render();
+    if (state.cloudEnabled) {
+      firebaseOkuVeUygula(false);
+      canliDinlemeyiBaslat();
+    }
   </script>
 </body>
 </html>
